@@ -6,7 +6,7 @@ param(
 # Read-only watcher for new Windows System and Security events.
 $ErrorActionPreference = "Stop"
 $securityIds = @(4624,4625,4688,4720,4728,4732,4756,1102,4697)
-$systemIds = @(7045)
+$systemIds = @(41, 6005, 6006, 7040, 7045)
 
 $fullPath = [System.IO.Path]::GetFullPath($OutputPath)
 $parent = Split-Path -Parent $fullPath
