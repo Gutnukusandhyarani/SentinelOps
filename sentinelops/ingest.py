@@ -24,7 +24,10 @@ def ingest_file(file_path: str, source_type: str="auto", db_path: str="data/sent
                     if event is None:
                         counts["skipped"]+=1
                         continue
-                    store.add_event(event)
+                    inserted_id=store.add_event(event)
+                    if not inserted_id:
+                        counts["skipped"]+=1
+                        continue
                     counts["ingested"]+=1
                     alerts=detect_builtin(event,store)+detect_imported(event,imported)
                     counts["alerts"]+=sum(1 for alert in alerts if store.add_alert(alert))
@@ -72,7 +75,10 @@ def ingest_remote_records(records: list, source_type: str="json", db_path: str="
                         raise ValueError(f"{key} exceeds allowed length")
                 if str(event.severity).lower() not in {"info","low","medium","high","critical"}:
                     event.severity="low"
-                store.add_event(event)
+                inserted_id=store.add_event(event)
+                if not inserted_id:
+                    counts["skipped"]+=1
+                    continue
                 counts["ingested"]+=1
                 alerts=detect_builtin(event,store)+detect_imported(event,imported)
                 counts["alerts"]+=sum(1 for alert in alerts if store.add_alert(alert))

@@ -296,3 +296,7 @@ The collector starts at the end of the file and forwards new lines. Use `--from-
 - The dashboard refreshes aggregate data every 15 seconds; this is not a guarantee of continuous collector connectivity.
 
 This is a learning/portfolio deployment, not a production SOC service. Do not use it to monitor a business, another person's devices, or sensitive production infrastructure.
+
+## Historical device imports
+
+SentinelOps includes a dry-run-first, idempotent migration utility for importing supported historical event and alert exports into an existing SQLite database. See [docs/historical-device-migration.md](docs/historical-device-migration.md) for the safety model, provenance fields, commands and Git hygiene rules. Keep raw telemetry exports, database backups and migration reports outside the repository.

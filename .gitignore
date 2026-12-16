@@ -14,3 +14,14 @@ reports/*.json
 windows-posture.json
 
 # Generated vulnerability audit artifacts are not committed
+
+# Runtime security telemetry, local databases and migration artefacts must never be committed.
+/data/*
+!/data/.gitkeep
+*.sqlite
+*.sqlite-*
+*.db-wal
+*.db-shm
+*.sqlite-wal
+*.sqlite-shm
+migration-report*.json

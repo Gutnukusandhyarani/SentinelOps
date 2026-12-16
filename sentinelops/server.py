@@ -85,13 +85,37 @@ class Handler(BaseHTTPRequestHandler):
                 store.close()
         store=Store(self.db_path)
         try:
+            if parsed.path == "/api/attack-chains":
+                return self._json(store.attack_chains(50))
+            if parsed.path.startswith("/api/events/") and parsed.path.count("/") == 3:
+                try:
+                    event_id=int(parsed.path.rsplit("/",1)[-1])
+                except ValueError:
+                    return self._json({"error":"invalid event id"},400)
+                detail=store.event_detail(event_id)
+                return self._json(detail if detail else {"error":"event not found"},200 if detail else 404)
+            if parsed.path.startswith("/api/alerts/") and parsed.path.count("/") == 3:
+                try:
+                    alert_id=int(parsed.path.rsplit("/",1)[-1])
+                except ValueError:
+                    return self._json({"error":"invalid alert id"},400)
+                detail=store.alert_detail(alert_id)
+                return self._json(detail if detail else {"error":"alert not found"},200 if detail else 404)
             if parsed.path=="/api/summary": return self._json(store.summary())
             if parsed.path=="/api/events":
-                limit=min(max(int(parse_qs(parsed.query).get("limit",["100"])[0]),1),500)
-                return self._json(store.recent_events(limit))
+                query=parse_qs(parsed.query)
+                limit=min(max(int(query.get("limit",["100"])[0]),1),500)
+                offset=min(max(int(query.get("offset",["0"])[0]),0),1000000)
+                host=query.get("host",[""])[0].strip() or None
+                start_date=query.get("from",[""])[0].strip() or None
+                end_date=query.get("to",[""])[0].strip() or None
+                origin=query.get("origin",[""])[0].strip() or None
+                return self._json(store.recent_events(limit,offset,host,start_date,end_date,origin))
             if parsed.path=="/api/alerts":
-                limit=min(max(int(parse_qs(parsed.query).get("limit",["100"])[0]),1),500)
-                return self._json(store.recent_alerts(limit))
+                query=parse_qs(parsed.query)
+                limit=min(max(int(query.get("limit",["100"])[0]),1),500)
+                offset=min(max(int(query.get("offset",["0"])[0]),0),1000000)
+                return self._json(store.recent_alerts(limit,offset))
             return self._json({"error":"not found"},404)
         except Exception as exc:
             return self._json({"error":str(exc)},500)
