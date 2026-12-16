@@ -30,7 +30,11 @@ def follow_file(file_path,source_type="auto",db_path="data/sentinelops.db",
                     if event is None:
                         counts["skipped"]+=1
                         continue
-                    store.add_event(event); counts["ingested"]+=1
+                    inserted_id=store.add_event(event)
+                    if not inserted_id:
+                        counts["skipped"]+=1
+                        continue
+                    counts["ingested"]+=1
                     for alert in detect_builtin(event,store)+detect_imported(event,imported):
                         if store.add_alert(alert):
                             counts["alerts"]+=1
