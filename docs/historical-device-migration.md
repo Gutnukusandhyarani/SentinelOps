@@ -73,3 +73,25 @@ The live collector should run once per source file. The collector now uses a sta
 ## Git hygiene
 
 Do not commit any raw export, SQLite database, WAL/SHM file, backup, report, host event log, or secret. The repository ignores runtime contents under `data/`; keep exports and backup folders outside the repository as well.
+
+## Export the remaining NVR Windows System history
+
+If the older NVR endpoint is available, run the following read-only exporter on NVR from an elevated PowerShell session. It exports the System channel only and does not change or clear event logs.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\export_nvr_system_history.ps1 -StartTime "2026-11-17 00:00:00" -EndTime "2026-12-17 00:00:00" -OutputDirectory "C:\SentinelOps-NVR-System-Export"
+```
+
+The exporter selects System Event IDs 41, 6005, 6006, 7040 and 7045, preserves the original Windows Record ID, timestamp, provider, message and event data, and creates the three files required by the migration utility. It does not create alerts or rerun detection rules.
+
+Copy the complete output folder to Sandhya using an approved private transfer method. Do not upload raw event logs or exports to a public Git repository.
+
+On Sandhya, run a dry-run first with a new batch ID:
+
+```powershell
+python scripts\migrate_nvr_to_sandhya.py --source-dir "C:\path\to\NVR-SentinelOps-System-Export" --db "data\sentinelops.db" --batch-id "nvr-system-evtx-2026-12-16" --report "C:\path\to\NVR-SentinelOps-System-Export\dry-run.json"
+```
+
+Review duplicate matches and conflicts before applying. The existing 605 cloud-export events may overlap with the Windows System export; matching source host/channel/RecordId or exact fingerprints are classified as duplicates rather than imported again. Apply only when the report shows no conflicts and the expected new-event count is understood. The apply command requires a verified backup directory and `--apply`.
+
+The current Sandhya session cannot reach the old NVR hostname over DNS, SMB or WinRM, and NVR is not registered as an online Desktop Commander device. Therefore the additional records cannot be exported remotely from this session; the script is prepared for execution on the old endpoint when it is available.
