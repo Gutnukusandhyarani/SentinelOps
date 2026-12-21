@@ -24,11 +24,5 @@
         }
       ]
     }
-  ],
-  "rewrites": [
-    {
-      "source": "/",
-      "destination": "/analyst.html"
-    }
   ]
 }
