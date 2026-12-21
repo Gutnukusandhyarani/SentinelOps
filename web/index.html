@@ -1,62 +1,115 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SentinelOps | Security Operations</title><link rel="stylesheet" href="/styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>SentinelOps | Analyst Console</title>
+  <link rel="stylesheet" href="/analyst.css">
 </head>
 <body>
-<div class="shell">
-  <aside class="sidebar">
-    <div class="brand"><div class="brand-icon">S</div><div><b>SentinelOps</b><small>LOCAL SECURITY OPERATIONS</small></div></div>
-    <div class="side-label">WORKSPACE</div>
-    <a class="nav active" href="#overview">◫ <span>Overview</span></a>
-    <a class="nav" href="#alerts">◎ <span>Alerts</span><span class="nav-pill" id="nav-alerts">0</span></a>
-    <a class="nav" href="#events">≋ <span>Event stream</span></a>
-    <div class="side-label">SYSTEM</div>
-    <div class="side-note"><span class="pulse"></span> Local collector <b>Ready</b></div>
-    <div class="side-note muted">SQLite · Read-only collectors</div>
-    <div class="side-bottom"><div class="avatar">SO</div><div><b>Analyst workspace</b><small>localhost only</small></div></div>
-  </aside>
-  <main class="main" id="overview">
-    <section class="public-dashboard" id="public-dashboard" hidden>
-      <header class="public-head">
-        <div><div class="eyebrow">SENTINELOPS / HOSTED TELEMETRY</div><h1>Security operations overview</h1><p class="sub">Public, privacy-filtered view of events received from an authorized endpoint collector.</p></div>
-        <div class="public-status" id="public-status">Checking available event records…</div>
-      </header>
-      <section class="public-metrics">
-        <article class="metric"><span>Total events received</span><strong id="pub-events">—</strong><small>Actual records stored by SentinelOps</small></article>
-        <article class="metric"><span>Detection alerts</span><strong id="pub-alerts">—</strong><small>Matches from enabled detection rules</small></article>
-        <article class="metric"><span>New alerts</span><strong id="pub-new">—</strong><small>Alerts awaiting analyst review</small></article>
-        <article class="metric"><span>Critical open</span><strong id="pub-critical">—</strong><small>Critical alerts not yet triaged</small></article>
+  <div class="page-shell">
+    <header class="bar">
+      <a class="brand" href="/" aria-label="SentinelOps public overview">
+        <span class="brand-mark">S</span>
+        <span><b>SentinelOps</b><small>ANALYST CONSOLE</small></span>
+      </a>
+      <div class="bar-actions">
+        <a class="public-link" href="/">Public overview</a>
+        <button id="logout" class="button subtle" hidden>Sign out</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="login-view" class="login-wrap">
+        <div class="login-card">
+          <div class="eyebrow">RESTRICTED WORKSPACE</div>
+          <h1>Analyst sign in</h1>
+          <p class="muted">Private event records and investigation evidence are available only after authentication.</p>
+          <form id="login-form">
+            <label for="password">Analyst access password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" minlength="20" required>
+            <button class="button primary" type="submit">Sign in securely</button>
+            <p id="login-error" class="error" role="alert"></p>
+          </form>
+          <div class="security-note"><span class="lock">◆</span> Session cookies are HttpOnly, Secure and expire after 8 hours.</div>
+        </div>
       </section>
-      <section class="panel public-panel">
-        <div class="panel-head"><div><div class="eyebrow">COLLECTOR ACTIVITY</div><h2>Daily event and alert totals over the last 14 days</h2></div><span class="count">15-second refresh</span></div>
-        <div class="activity-chart" id="public-activity"><p class="empty">Waiting for endpoint data.</p></div>
+
+      <section id="console-view" hidden>
+        <div class="page-heading">
+          <div>
+            <div class="eyebrow">SECURITY OPERATIONS / PRIVATE VIEW</div>
+            <h1>Investigation workspace</h1>
+            <p class="muted">Review detections, inspect normalized endpoint records and document triage decisions.</p>
+          </div>
+          <span class="live-tag"><i></i> AUTHENTICATED</span>
+        </div>
+
+        <section class="stats-grid">
+          <article class="stat"><span>Total events</span><strong id="event-total">—</strong><small>Stored endpoint records</small></article>
+          <article class="stat"><span>Total alerts</span><strong id="alert-total">—</strong><small>Detection matches</small></article>
+          <article class="stat"><span>Needs triage</span><strong id="new-total">—</strong><small>New alerts</small></article>
+          <article class="stat"><span>Critical open</span><strong id="critical-total">—</strong><small>Critical, unresolved</small></article>
+        </section>
+
+        <section class="last-seen">
+          <div><span class="eyebrow">LATEST SOURCE EVENT</span><b id="last-event">No event timestamp available</b></div>
+          <small>Source-event timestamp, not a collector heartbeat or proof of current connectivity.</small>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div><div class="eyebrow">DETECTION QUEUE</div><h2>Alerts requiring review</h2></div>
+            <span id="alert-count" class="count">0 alerts</span>
+          </div>
+          <div class="filters">
+            <input id="alert-search" type="search" placeholder="Search title, host, rule or entity" aria-label="Search alerts">
+            <select id="alert-severity" aria-label="Filter alert severity">
+              <option value="">All severities</option><option>critical</option><option>high</option><option>medium</option><option>low</option><option>info</option>
+            </select>
+            <select id="alert-status" aria-label="Filter alert status">
+              <option value="">All statuses</option><option value="new">New</option><option value="investigating">Investigating</option><option value="resolved">Resolved</option><option value="false_positive">False positive</option>
+            </select>
+            <button id="refresh" class="button subtle">Refresh</button>
+          </div>
+          <div class="work-grid">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>DETECTION</th><th>SEVERITY</th><th>STATUS</th><th>TIME</th></tr></thead>
+                <tbody id="alerts-list"><tr><td colspan="4" class="empty">Loading alerts…</td></tr></tbody>
+              </table>
+            </div>
+            <aside id="alert-detail" class="detail empty-detail">
+              <div class="detail-placeholder">Select an alert to inspect its description, evidence and triage history.</div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div><div class="eyebrow">NORMALIZED TELEMETRY</div><h2>Recent endpoint events</h2></div>
+            <span id="event-count" class="count">0 events</span>
+          </div>
+          <div class="filters">
+            <input id="event-search" type="search" placeholder="Search host, user, process, action or source" aria-label="Search events">
+            <select id="event-severity" aria-label="Filter event severity">
+              <option value="">All severities</option><option>critical</option><option>high</option><option>medium</option><option>low</option><option>info</option>
+            </select>
+            <span class="muted small">Showing up to 150 latest records</span>
+          </div>
+          <div class="table-wrap">
+            <table class="events-table">
+              <thead><tr><th>EVENT</th><th>HOST</th><th>SOURCE</th><th>USER / PROCESS</th><th>OUTCOME</th><th>TIMESTAMP</th></tr></thead>
+              <tbody id="events-list"><tr><td colspan="6" class="empty">Loading events…</td></tr></tbody>
+            </table>
+          </div>
+          <div id="event-detail" class="event-detail" hidden></div>
+        </section>
       </section>
-      <section class="panel public-panel">
-        <div class="panel-head"><div><div class="eyebrow">DETECTION SEVERITY</div><h2>Alert distribution</h2></div><span class="count">Aggregated counts only</span></div>
-        <div class="severity-list" id="public-severity"><p class="empty">No alert records yet.</p></div>
-      </section>
-      <p class="public-note" id="public-last-event">No endpoint event has been received yet. Connect an authorized collector to begin.</p>
-      <footer class="public-footer">SentinelOps · Public dashboard intentionally omits usernames, IP addresses, hostnames, process names, messages and raw event evidence. <a class="analyst-link" href="/analyst.html">Analyst sign in</a></footer>
-    </section>
-    <header class="topbar"><div><div class="eyebrow">SECURITY OPERATIONS / OVERVIEW</div><h1>Security overview</h1><p class="sub">Endpoint telemetry, detections and investigation queue.</p></div><div class="top-right"><span class="live"><i></i> LIVE LOCAL DATA</span><button class="refresh" onclick="loadAll()">↻ Refresh</button></div></header>
-    <section class="metrics">
-      <article class="metric"><div class="metric-top"><span>Total events</span><span class="metric-icon blue">≋</span></div><strong id="m-events">—</strong><small>Records ingested into SQLite</small></article>
-      <article class="metric"><div class="metric-top"><span>Total alerts</span><span class="metric-icon violet">◎</span></div><strong id="m-alerts">—</strong><small>Detection matches recorded</small></article>
-      <article class="metric"><div class="metric-top"><span>Needs triage</span><span class="metric-icon amber">⌁</span></div><strong id="m-new">—</strong><small>New or unreviewed alerts</small></article>
-      <article class="metric"><div class="metric-top"><span>Critical open</span><span class="metric-icon red">!</span></div><strong id="m-critical">—</strong><small>Prioritize and investigate</small></article>
-    </section>
-    <section class="panel" id="alerts">
-      <div class="panel-head"><div><div class="eyebrow">DETECTION QUEUE</div><h2>Recent alerts</h2></div><span class="count" id="alert-count">0 records</span></div>
-      <div class="table-wrap"><table><thead><tr><th>DETECTION</th><th>SEVERITY</th><th>ENTITY</th><th>TIME</th><th>STATUS</th><th>TRIAGE</th></tr></thead><tbody id="alerts-body"><tr><td colspan="6" class="empty">No alerts yet. Ingest endpoint logs to begin.</td></tr></tbody></table></div>
-    </section>
-    <section class="panel" id="events">
-      <div class="panel-head"><div><div class="eyebrow">NORMALIZED TELEMETRY</div><h2>Recent events</h2></div><span class="count" id="event-count">0 records</span></div>
-      <div class="table-wrap"><table><thead><tr><th>EVENT</th><th>HOST</th><th>SOURCE / IP</th><th>USER</th><th>OUTCOME</th><th>TIMESTAMP</th></tr></thead><tbody id="events-body"><tr><td colspan="6" class="empty">No events ingested yet.</td></tr></tbody></table></div>
-    </section>
-    <footer>SentinelOps · Defensive monitoring lab · Local data stays on this machine</footer>
-  </main>
-</div>
-<script src="/app.js"></script>
-</body></html>
+    </main>
+    <footer>SentinelOps · Private analyst workspace · Handle endpoint evidence as sensitive information.</footer>
+  </div>
+  <script src="/analyst.js"></script>
+</body>
+</html>
