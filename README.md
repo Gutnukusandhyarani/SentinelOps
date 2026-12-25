@@ -2,6 +2,8 @@
 
 **A defensive-security portfolio project inspired by the capabilities of Wazuh.** SentinelOps collects local security telemetry, normalizes events, detects suspicious patterns, tracks file-integrity changes, and provides a small analyst dashboard. It is an original implementation; it does not contain Wazuh source code or claim to be affiliated with Wazuh.
 
+**Author's portfolio:** [Sandhya Rani Guntuku](https://sandhya-rani-portfolio.vercel.app/)
+
 > **Designed to run locally.** No cloud account, external SIEM, API key, or paid service is required. The core application uses Python's standard library. Real endpoint logs can be ingested from a machine you own or are authorized to monitor. Bundled sample events are clearly labeled as test data.
 
 ## What it does
