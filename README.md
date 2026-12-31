@@ -4,6 +4,8 @@
 
 **Author's portfolio:** [Sandhya Rani Guntuku](https://sandhya-rani-portfolio.vercel.app/)
 
+**Maintainer profile:** Sandhya Rani Guntuku — SOC Analyst, Threat Detection & Reporting at LTIMINDTREE (January 2025 - 31 December 2026); available from 1 January 2027. [Portfolio](https://sandhya-rani-portfolio.vercel.app/) · [Résumé PDF](https://sandhya-rani-portfolio.vercel.app/resume.pdf)
+
 > **Designed to run locally.** No cloud account, external SIEM, API key, or paid service is required. The core application uses Python's standard library. Real endpoint logs can be ingested from a machine you own or are authorized to monitor. Bundled sample events are clearly labeled as test data.
 
 ## What it does
